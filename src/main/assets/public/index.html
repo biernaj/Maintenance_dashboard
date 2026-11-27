@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Maintenance Dashboard - Carton Freezer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      body { font-family: 'Inter', sans-serif; }
+    </style>
+  </head>
+  <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen p-3 md:p-5 lg:p-6 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto space-y-4">
+
+      <!-- Top Header -->
+      <header class="flex justify-between items-center bg-white dark:bg-slate-900 px-4 py-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 transition-colors">
+        <div>
+          <h1 class="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">Maintenance Dashboard</h1>
+          <p class="text-xs md:text-sm font-semibold text-blue-700 dark:text-blue-400 leading-tight mt-0.5">
+            Carton Freezer <span class="text-slate-400 dark:text-slate-500 mx-1.5">|</span> Rainbow Chicken — Worcester
+          </p>
+        </div>
+        <div class="flex items-center space-x-2.5">
+          <button onclick="toggleTheme()" id="themeToggleBtn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer" title="Toggle Light/Dark Mode">
+            <!-- Icon -->
+          </button>
+          <div class="shrink-0">
+            <img src="am_logo.png" alt="Albrecht Machinery Logo" class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 shadow-sm border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+      </header>
+
+      <!-- Machine Digital Twin & Asset Information Combined Section -->
+      <div class="bg-white dark:bg-slate-900 p-4 md:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start transition-colors">
+
+        <!-- Interactive Isometric Freezer Canvas (7 cols) -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col">
+          <!-- Canvas Top Bar with Toggles -->
+          <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Carton Freezer Digital Twin</span>
+              <span class="text-[9px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 px-1.5 py-0.2 rounded border border-emerald-200 dark:border-emerald-800 hidden sm:inline">Live InfluxDB (5s)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleFans()" id="fanToggleBtn" class="px-2 py-0.5 rounded-lg text-[10px] font-medium flex items-center gap-1 bg-blue-600/15 dark:bg-blue-600/30 text-blue-700 dark:text-blue-300 border border-blue-500/45 cursor-pointer">
+                <span>Fans (5/6)</span>
+              </button>
+              <button onclick="toggleDoors()" id="doorToggleBtn" class="px-2 py-0.5 rounded-lg text-[10px] font-medium flex items-center gap-1 bg-emerald-600/15 dark:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/45 cursor-pointer">
+                <span>Doors (OK)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Schematic Image Area (Adaptive Light / Dark Background) -->
+          <div class="relative w-full aspect-[300/180] bg-slate-50 dark:bg-slate-950 flex items-center justify-center overflow-hidden transition-colors">
+            <img src="Isometric_Carton_Freezer.png" alt="Carton Freezer Schematic" class="w-full h-full object-contain pointer-events-none opacity-95" />
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-slate-400/5 to-slate-900/5 dark:via-slate-950/20 dark:to-slate-950/50 pointer-events-none"></div>
+
+            <!-- 4 Coil Hotspot Pins -->
+            <button onclick="selectCoil('top_left')" id="pin-top_left" class="absolute z-20 group -translate-x-1/2 -translate-y-1/2 flex items-center gap-1 px-1.5 py-1 rounded-lg backdrop-blur-md border text-[11px] font-mono font-bold bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 shadow-md transition hover:scale-110 focus:outline-none ring-2 ring-blue-500 scale-110 cursor-pointer" style="left: 20.6%; top: 22.2%;">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="text-[9px] font-sans font-extrabold text-slate-500 dark:text-slate-400">TL:</span>
+              <span id="badge-tl">-28.4°C</span>
+            </button>
+
+            <button onclick="selectCoil('bottom_left')" id="pin-bottom_left" class="absolute z-20 group -translate-x-1/2 -translate-y-1/2 flex items-center gap-1 px-1.5 py-1 rounded-lg backdrop-blur-md border text-[11px] font-mono font-bold bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 shadow-md transition hover:scale-110 focus:outline-none cursor-pointer" style="left: 20.6%; top: 62.2%;">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="text-[9px] font-sans font-extrabold text-slate-500 dark:text-slate-400">BL:</span>
+              <span id="badge-bl">-27.9°C</span>
+            </button>
+
+            <button onclick="selectCoil('top_right')" id="pin-top_right" class="absolute z-20 group -translate-x-1/2 -translate-y-1/2 flex items-center gap-1 px-1.5 py-1 rounded-lg backdrop-blur-md border text-[11px] font-mono font-bold bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 shadow-md transition hover:scale-110 focus:outline-none cursor-pointer" style="left: 70.6%; top: 12.2%;">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="text-[9px] font-sans font-extrabold text-slate-500 dark:text-slate-400">TR:</span>
+              <span id="badge-tr">-28.1°C</span>
+            </button>
+
+            <button onclick="selectCoil('bottom_right')" id="pin-bottom_right" class="absolute z-20 group -translate-x-1/2 -translate-y-1/2 flex items-center gap-1 px-1.5 py-1 rounded-lg backdrop-blur-md border text-[11px] font-mono font-bold bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 shadow-md transition hover:scale-110 focus:outline-none cursor-pointer" style="left: 70.6%; top: 68.9%;">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="text-[9px] font-sans font-extrabold text-slate-500 dark:text-slate-400">BR:</span>
+              <span id="badge-br">-28.5°C</span>
+            </button>
+
+            <!-- 6 Fan Motor Indicators -->
+            <div id="fanLayer" class="absolute inset-0 pointer-events-none">
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-emerald-50/90 dark:bg-emerald-950/90 border border-emerald-500 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[9px] shadow-sm font-bold" style="left: 40%; top: 62%;">1</div>
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-emerald-50/90 dark:bg-emerald-950/90 border border-emerald-500 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[9px] shadow-sm font-bold" style="left: 47.6%; top: 57.7%;">2</div>
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-emerald-50/90 dark:bg-emerald-950/90 border border-emerald-500 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[9px] shadow-sm font-bold" style="left: 55%; top: 53.3%;">3</div>
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-rose-50/95 dark:bg-rose-950/95 border border-rose-500 text-rose-700 dark:text-rose-400 flex items-center justify-center text-[9px] animate-pulse shadow-sm font-bold" style="left: 68.6%; top: 46.6%;">4</div>
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-emerald-50/90 dark:bg-emerald-950/90 border border-emerald-500 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[9px] shadow-sm font-bold" style="left: 76.3%; top: 42.7%;">5</div>
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-emerald-50/90 dark:bg-emerald-950/90 border border-emerald-500 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[9px] shadow-sm font-bold" style="left: 84%; top: 38.8%;">6</div>
+            </div>
+
+            <!-- Door Status Indicators -->
+            <div id="doorLayer" class="absolute inset-0 pointer-events-none">
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-white/95 dark:bg-slate-900/95 border border-slate-300 dark:border-slate-700 text-[9px] font-mono text-emerald-700 dark:text-emerald-400 shadow-sm font-bold" style="left: 20%; top: 82%;">Main: Closed</div>
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-white/95 dark:bg-slate-900/95 border border-slate-300 dark:border-slate-700 text-[9px] font-mono text-emerald-700 dark:text-emerald-400 shadow-sm font-bold" style="left: 87.3%; top: 62.2%;">Side: Closed</div>
+            </div>
+
+            <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-[9px] text-slate-700 dark:text-slate-300 font-mono px-2 py-0.5 rounded bg-white/90 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <span>Tap any coil pin to inspect live telemetry</span>
+              <span id="selectedCoilName" class="text-slate-900 dark:text-white font-semibold">Top Left Coil (Zone A1)</span>
+            </div>
+          </div>
+
+          <!-- Coil Inspector Drawer -->
+          <div class="p-3.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 transition-colors">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 id="inspectorTitle" class="text-xs font-bold text-slate-900 dark:text-white">Top Left Coil (Zone A1)</h4>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400">Direct food product blast cooling zone</p>
+              </div>
+              <span class="text-[10px] font-mono bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-2.5 py-0.5 rounded font-bold">Stable</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800">
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Air Off</div>
+                <div id="valAirOff" class="text-base font-mono font-black text-slate-900 dark:text-white mt-0.5">-28.4°C</div>
+                <div class="text-[9px] text-slate-400">Target: -28°C</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Air On</div>
+                <div id="valAirOn" class="text-base font-mono font-black text-slate-800 dark:text-slate-200 mt-0.5">-22.1°C</div>
+                <div class="text-[9px] text-slate-400">Return air</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <div class="text-[9px] uppercase tracking-wider text-purple-600 dark:text-purple-400 font-bold">Suction (NH₃)</div>
+                <div id="valSuction" class="text-base font-mono font-black text-purple-700 dark:text-purple-300 mt-0.5">-34.2°C</div>
+                <div class="text-[9px] text-slate-400">Evaporation</div>
+              </div>
+            </div>
+
+            <div class="mt-2.5 flex items-center justify-between text-[11px] font-mono px-1">
+              <span class="text-slate-600 dark:text-slate-400">Air Temp Drop (ΔT): <strong id="valDelta" class="text-emerald-600 dark:text-emerald-400 font-bold">+6.3°C</strong></span>
+              <span class="text-slate-600 dark:text-slate-400">Approach: <strong id="valApproach" class="text-sky-600 dark:text-sky-400 font-bold">5.8°C</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Asset Information Card (5 cols) -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-colors">
+          <div>
+            <h2 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-2 mb-3 flex items-center justify-between">
+              <span>Asset Information</span>
+              <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 dark:text-emerald-400 px-2 py-0.5 rounded-full">Operational</span>
+            </h2>
+            <ul class="space-y-3 text-xs">
+              <li class="flex justify-between items-center py-1.5 border-b border-slate-50 dark:border-slate-800/60">
+                <span class="text-slate-400 font-medium">Asset ID</span>
+                <span class="font-bold text-slate-800 dark:text-slate-200">CFZ-101</span>
+              </li>
+              <li class="flex justify-between items-center py-1.5 border-b border-slate-50 dark:border-slate-800/60">
+                <span class="text-slate-400 font-medium">Equipment Type</span>
+                <span class="font-bold text-slate-800 dark:text-slate-200">CARTON FREEZER</span>
+              </li>
+              <li class="flex justify-between items-center py-1.5 border-b border-slate-50 dark:border-slate-800/60">
+                <span class="text-slate-400 font-medium">Area</span>
+                <span class="font-bold text-slate-800 dark:text-slate-200">Rainbow Chicken - Worcester</span>
+              </li>
+              <li class="flex justify-between items-center py-1.5 border-b border-slate-50 dark:border-slate-800/60">
+                <span class="text-slate-400 font-medium">Criticality</span>
+                <span class="font-bold text-rose-600 dark:text-rose-400">High</span>
+              </li>
+              <li class="flex justify-between items-center py-1.5 border-b border-slate-50 dark:border-slate-800/60">
+                <span class="text-slate-400 font-medium">Owner</span>
+                <span class="font-bold text-slate-800 dark:text-slate-200">Maintenance & Production</span>
+              </li>
+              <li class="flex justify-between items-center py-1.5">
+                <span class="text-slate-400 font-medium">Refrigeration Fans</span>
+                <span class="font-bold text-amber-600 dark:text-amber-400">5 / 6 Running (Fan #4 Alert)</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Section -->
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 transition-colors">
+        <h2 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider mb-4">KPI Summary</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 divide-y md:divide-y-0 md:divide-x divide-slate-100 dark:divide-slate-800">
+
+          <!-- OEE -->
+          <div class="pt-3 md:pt-0 md:px-3 first:pl-0">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">OEE</div>
+            <div class="text-2xl lg:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">78%</div>
+            <div class="flex items-center space-x-1.5 mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+              <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+              <span>On Track</span>
+            </div>
+          </div>
+
+          <!-- Availability -->
+          <div class="pt-3 md:pt-0 md:px-3">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Availability</div>
+            <div class="text-2xl lg:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">91%</div>
+            <div class="flex items-center space-x-1.5 mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+              <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+              <span>On Track</span>
+            </div>
+          </div>
+
+          <!-- MTBF -->
+          <div class="pt-3 md:pt-0 md:px-3">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">MTBF</div>
+            <div class="text-2xl lg:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">320 <span class="text-sm font-bold">hrs</span></div>
+            <div class="flex items-center space-x-1.5 mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+              <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+              <span>On Track</span>
+            </div>
+          </div>
+
+          <!-- MTTR -->
+          <div class="pt-3 md:pt-0 md:px-3">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">MTTR</div>
+            <div class="text-2xl lg:text-3xl font-extrabold text-amber-500 dark:text-amber-400 mt-0.5">1.8 <span class="text-sm font-bold">hrs</span></div>
+            <div class="flex items-center space-x-1.5 mt-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+              <span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+              <span>Watch</span>
+            </div>
+          </div>
+
+          <!-- PM Adherence -->
+          <div class="pt-3 md:pt-0 md:px-3">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">PM Adherence</div>
+            <div class="text-2xl lg:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">90%</div>
+            <div class="flex items-center space-x-1.5 mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+              <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+              <span>On Track</span>
+            </div>
+          </div>
+
+          <!-- Unplanned Downtime -->
+          <div class="pt-3 md:pt-0 md:px-3">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Unplanned Downtime</div>
+            <div class="text-2xl lg:text-3xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">12 <span class="text-xs font-bold text-slate-500 dark:text-slate-400">hrs/mo</span></div>
+            <div class="flex items-center space-x-1.5 mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+              <span class="w-1.5 h-1.5 bg-rose-500 rounded-full"></span>
+              <span>Action</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Performance Trends Section -->
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 transition-colors">
+        <h2 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider mb-4 flex justify-between items-center">
+          <span>PERFORMANCE TRENDS (Jan – Jun)</span>
+          <span class="text-[11px] text-slate-400 dark:text-slate-500 font-normal">Monthly Tracking</span>
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+          <!-- MTBF Trend -->
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-2">MTBF (hrs)</div>
+            <div class="h-32">
+              <canvas id="mtbfChart"></canvas>
+            </div>
+          </div>
+
+          <!-- MTTR Trend -->
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-2">MTTR (hrs)</div>
+            <div class="h-32">
+              <canvas id="mttrChart"></canvas>
+            </div>
+          </div>
+
+          <!-- PM Adherence Trend -->
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-2">PM Adherence (%)</div>
+            <div class="h-32">
+              <canvas id="pmChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Maintenance Cost Trend -->
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+            <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-2">Maintenance Cost (£k)</div>
+            <div class="h-32">
+              <canvas id="costChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Top Downtime Causes & Action Focus Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- Top Downtime Causes -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 transition-colors">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">TOP DOWNTIME CAUSES (Jan – Jun)</h2>
+            <span class="text-[11px] text-slate-400 dark:text-slate-500">Total: 9.4 hrs</span>
+          </div>
+          <div class="space-y-3">
+
+            <!-- Cause 1 -->
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <span>Refrigeration compressor trip</span>
+                <span>3.1 hrs <span class="text-slate-400 dark:text-slate-500 font-normal">(24% • 35% cum.)</span></span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-rose-500 h-full rounded-full" style="width: 75%"></div>
+              </div>
+            </div>
+
+            <!-- Cause 2 -->
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <span>Conveyor belt jam</span>
+                <span>2.0 hrs <span class="text-slate-400 dark:text-slate-500 font-normal">(26% • 61% cum.)</span></span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-orange-500 h-full rounded-full" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <!-- Cause 3 -->
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <span>Defrost cycle fault</span>
+                <span>1.4 hrs <span class="text-slate-400 dark:text-slate-500 font-normal">(17% • 78% cum.)</span></span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-amber-400 h-full rounded-full" style="width: 35%"></div>
+              </div>
+            </div>
+
+            <!-- Cause 4 -->
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <span>Temperature sensor drift</span>
+                <span>0.7 hrs <span class="text-slate-400 dark:text-slate-500 font-normal">(12% • 90% cum.)</span></span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-full rounded-full" style="width: 20%"></div>
+              </div>
+            </div>
+
+            <!-- Cause 5 -->
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <span>Door seal leak</span>
+                <span>0.6 hrs <span class="text-slate-400 dark:text-slate-500 font-normal">(6% • 96% cum.)</span></span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-blue-600 h-full rounded-full" style="width: 16%"></div>
+              </div>
+            </div>
+
+            <!-- Cause 6 -->
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <span>Fan motor wear</span>
+                <span>0.6 hrs <span class="text-slate-400 dark:text-slate-500 font-normal">(4% • 100% cum.)</span></span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-blue-700 h-full rounded-full" style="width: 15%"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Action Focus Table -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 transition-colors">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">ACTION FOCUS</h2>
+            <span class="text-[11px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950 dark:text-rose-300 px-2 py-0.5 rounded">4 Pending Actions</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-[11px]">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 font-bold uppercase">
+                  <th class="pb-2.5">Issue</th>
+                  <th class="pb-2.5">Action</th>
+                  <th class="pb-2.5">Owner</th>
+                  <th class="pb-2.5 text-right">Due</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 text-slate-700 dark:text-slate-300">
+                <tr>
+                  <td class="py-2.5 font-semibold flex items-center space-x-2">
+                    <span class="w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+                    <span>Conveyor belt jam</span>
+                  </td>
+                  <td class="py-2.5">Inspect alignment and tensioners</td>
+                  <td class="py-2.5 font-medium text-slate-500 dark:text-slate-400">Maintenance</td>
+                  <td class="py-2.5 text-right font-bold text-rose-600 dark:text-rose-400">Jun 7</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 font-semibold flex items-center space-x-2">
+                    <span class="w-1.5 h-1.5 bg-rose-500 rounded-full"></span>
+                    <span>Compressor trip</span>
+                  </td>
+                  <td class="py-2.5">Check refrigerant levels and pressure switches</td>
+                  <td class="py-2.5 font-medium text-slate-500 dark:text-slate-400">Production</td>
+                  <td class="py-2.5 text-right font-bold text-rose-600 dark:text-rose-400">Jun 14</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 font-semibold flex items-center space-x-2">
+                    <span class="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
+                    <span>Sensor drift</span>
+                  </td>
+                  <td class="py-2.5">Calibrate temperature probes</td>
+                  <td class="py-2.5 font-medium text-slate-500 dark:text-slate-400">Maintenance</td>
+                  <td class="py-2.5 text-right font-bold text-rose-600 dark:text-rose-400">Jun 21</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 font-semibold flex items-center space-x-2">
+                    <span class="w-1.5 h-1.5 bg-blue-700 rounded-full"></span>
+                    <span>Fan motor wear</span>
+                  </td>
+                  <td class="py-2.5">Replace evaporator fan bearings</td>
+                  <td class="py-2.5 font-medium text-slate-500 dark:text-slate-400">Maintenance</td>
+                  <td class="py-2.5 text-right font-bold text-rose-600 dark:text-rose-400">Jun 28</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Row: Key Takeaways, Planned vs Emergency Work, Legend -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        <!-- Key Takeaways -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 transition-colors">
+          <h2 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider mb-3">KEY TAKEAWAYS</h2>
+          <ul class="space-y-2.5 text-[11px] text-slate-700 dark:text-slate-300">
+            <li class="flex items-start space-x-2">
+              <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span><strong>MTBF</strong> improving and above target consistently across Q2.</span>
+            </li>
+            <li class="flex items-start space-x-2">
+              <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span><strong>MTTR</strong> trending down, approaching target threshold of 2.0 hrs.</span>
+            </li>
+            <li class="flex items-start space-x-2">
+              <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Immediate focus required on <strong>refrigeration stability</strong> and <strong>conveyor tracking</strong>.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Planned vs Emergency Work -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-between transition-colors">
+          <h2 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider w-full text-left mb-2">PLANNED vs EMERGENCY (Jan – Jun)</h2>
+          <div class="w-28 h-28 my-1 relative">
+            <canvas id="workChart"></canvas>
+            <div class="absolute inset-0 flex items-center justify-center flex-col pointer-events-none">
+              <span class="text-lg font-black text-slate-800 dark:text-white">72%</span>
+              <span class="text-[9px] font-semibold text-slate-400">Planned</span>
+            </div>
+          </div>
+          <div class="flex justify-center space-x-4 text-[11px] font-semibold mt-1 text-slate-700 dark:text-slate-300">
+            <div class="flex items-center space-x-1">
+              <span class="w-2.5 h-2.5 bg-emerald-500 rounded-sm"></span>
+              <span>Planned (72%)</span>
+            </div>
+            <div class="flex items-center space-x-1">
+              <span class="w-2.5 h-2.5 bg-rose-500 rounded-sm"></span>
+              <span>Emergency (28%)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 transition-colors">
+          <h2 class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider mb-3">LEGEND</h2>
+          <ul class="space-y-2.5 text-[11px] text-slate-700 dark:text-slate-300">
+            <li class="flex items-start space-x-2.5">
+              <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full mt-0.5 shrink-0"></span>
+              <div>
+                <strong class="text-slate-900 dark:text-white">On Track</strong>
+                <p class="text-slate-500 dark:text-slate-400 text-[10px]">Meeting or exceeding target metrics.</p>
+              </div>
+            </li>
+            <li class="flex items-start space-x-2.5">
+              <span class="w-2.5 h-2.5 bg-amber-500 rounded-full mt-0.5 shrink-0"></span>
+              <div>
+                <strong class="text-slate-900 dark:text-white">Watch</strong>
+                <p class="text-slate-500 dark:text-slate-400 text-[10px]">Within 10% of target; monitor closely.</p>
+              </div>
+            </li>
+            <li class="flex items-start space-x-2.5">
+              <span class="w-2.5 h-2.5 bg-rose-500 rounded-full mt-0.5 shrink-0"></span>
+              <div>
+                <strong class="text-slate-900 dark:text-white">Action</strong>
+                <p class="text-slate-500 dark:text-slate-400 text-[10px]">Below target — immediate focus needed.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <footer class="text-center text-[10px] text-slate-400 dark:text-slate-500 py-2 border-t border-slate-200 dark:border-slate-800">
+        Data period: Jan – Jun 2024 &nbsp;|&nbsp; Source: CMMS Maintenance Database &nbsp;|&nbsp; Maintenance Dashboard CFZ-101
+      </footer>
+
+    </div>
+
+    <script>
+      // Time of day automatic theme detection + manual toggle
+      function initTheme() {
+        const hour = new Date().getHours();
+        const isNight = hour < 6 || hour >= 18;
+        const savedTheme = localStorage.getItem('theme');
+
+        if (savedTheme === 'dark' || (!savedTheme && isNight)) {
+          document.documentElement.classList.add('dark');
+          updateThemeIcon(true);
+        } else {
+          document.documentElement.classList.remove('dark');
+          updateThemeIcon(false);
+        }
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        updateThemeIcon(isDark);
+      }
+
+      function updateThemeIcon(isDark) {
+        const btn = document.getElementById('themeToggleBtn');
+        if (btn) {
+          btn.innerHTML = isDark ?
+            '<svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>' :
+            '<svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>';
+        }
+      }
+
+      // Initialize theme on load
+      initTheme();
+
+      // Live simulated InfluxDB telemetry data store
+      const liveData = {
+        top_left: { airOff: -28.4, airOn: -22.1, suction: -34.2 },
+        bottom_left: { airOff: -27.9, airOn: -21.5, suction: -33.8 },
+        top_right: { airOff: -28.1, airOn: -21.8, suction: -34.0 },
+        bottom_right: { airOff: -28.5, airOn: -22.3, suction: -34.5 }
+      };
+
+      let activeCoilId = 'top_left';
+
+      function updateLiveTelemetry() {
+        // Add small realistic fluctuation (-0.2 to +0.2) to simulate live InfluxDB stream
+        Object.keys(liveData).forEach(id => {
+          const coil = liveData[id];
+          coil.airOff += (Math.random() * 0.4 - 0.2);
+          coil.airOn += (Math.random() * 0.3 - 0.15);
+          coil.suction += (Math.random() * 0.4 - 0.2);
+
+          // Update pin badge text
+          const shortId = id === 'top_left' ? 'tl' : id === 'bottom_left' ? 'bl' : id === 'top_right' ? 'tr' : 'br';
+          const badgeEl = document.getElementById('badge-' + shortId);
+          if (badgeEl) {
+            badgeEl.innerText = coil.airOff.toFixed(1) + '°C';
+          }
+        });
+
+        // Refresh currently inspected coil drawer
+        selectCoil(activeCoilId, true);
+      }
+
+      function selectCoil(coilId, isInternal = false) {
+        activeCoilId = coilId;
+        const coil = liveData[coilId];
+        if (!coil) return;
+
+        const names = {
+          top_left: 'Top Left Coil (Zone A1)',
+          bottom_left: 'Bottom Left Coil (Zone A2)',
+          top_right: 'Top Right Coil (Zone B1)',
+          bottom_right: 'Bottom Right Coil (Zone B2)'
+        };
+
+        const fullName = names[coilId];
+        document.getElementById('inspectorTitle').innerText = fullName;
+        document.getElementById('selectedCoilName').innerText = fullName.split(' ')[0] + ' ' + fullName.split(' ')[1];
+
+        document.getElementById('valAirOff').innerText = coil.airOff.toFixed(1) + '°C';
+        document.getElementById('valAirOn').innerText = coil.airOn.toFixed(1) + '°C';
+        document.getElementById('valSuction').innerText = coil.suction.toFixed(1) + '°C';
+
+        const deltaC = coil.airOn - coil.airOff;
+        const approachC = coil.airOff - coil.suction;
+        document.getElementById('valDelta').innerText = '+' + deltaC.toFixed(1) + '°C';
+        document.getElementById('valApproach').innerText = approachC.toFixed(1) + '°C';
+
+        if (!isInternal) {
+          // Highlight selected pin
+          ['top_left', 'bottom_left', 'top_right', 'bottom_right'].forEach(id => {
+            const btn = document.getElementById('pin-' + id);
+            if (id === coilId) {
+              btn.classList.add('ring-2', 'ring-blue-500', 'scale-110');
+            } else {
+              btn.classList.remove('ring-2', 'ring-blue-500', 'scale-110');
+            }
+          });
+        }
+      }
+
+      // Start live polling interval (every 4 seconds)
+      setInterval(updateLiveTelemetry, 4000);
+
+      let fansVisible = true;
+      function toggleFans() {
+        fansVisible = !fansVisible;
+        document.getElementById('fanLayer').style.display = fansVisible ? 'block' : 'none';
+        document.getElementById('fanToggleBtn').className = fansVisible ?
+          'px-2 py-0.5 rounded-lg text-[10px] font-medium flex items-center gap-1 bg-blue-600/15 dark:bg-blue-600/30 text-blue-700 dark:text-blue-300 border border-blue-500/45 cursor-pointer' :
+          'px-2 py-0.5 rounded-lg text-[10px] font-medium flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 cursor-pointer';
+      }
+
+      let doorsVisible = true;
+      function toggleDoors() {
+        doorsVisible = !doorsVisible;
+        document.getElementById('doorLayer').style.display = doorsVisible ? 'block' : 'none';
+        document.getElementById('doorToggleBtn').className = doorsVisible ?
+          'px-2 py-0.5 rounded-lg text-[10px] font-medium flex items-center gap-1 bg-emerald-600/15 dark:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/45 cursor-pointer' :
+          'px-2 py-0.5 rounded-lg text-[10px] font-medium flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 cursor-pointer';
+      }
+
+      // Initialize Charts
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+
+      // MTBF Chart
+      new Chart(document.getElementById('mtbfChart'), {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'MTBF', data: [200, 250, 300, 350, 400, 420], borderColor: '#10b981', backgroundColor: '#10b981', tension: 0.2 },
+            { label: 'Target', data: [350, 350, 350, 350, 350, 350], borderColor: '#94a3b8', borderDash: [4,4], pointRadius: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false, min: 100, max: 500 } } }
+      });
+
+      // MTTR Chart
+      new Chart(document.getElementById('mttrChart'), {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'MTTR', data: [3.0, 2.7, 2.4, 2.1, 1.6, 1.1], borderColor: '#f97316', backgroundColor: '#f97316', tension: 0.2 },
+            { label: 'Target', data: [2.0, 2.0, 2.0, 2.0, 2.0, 2.0], borderColor: '#94a3b8', borderDash: [4,4], pointRadius: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false, min: 0, max: 4 } } }
+      });
+
+      // PM Adherence Chart
+      new Chart(document.getElementById('pmChart'), {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'PM Adherence', data: [45, 55, 68, 79, 85, 88], borderColor: '#10b981', backgroundColor: '#10b981', tension: 0.2 },
+            { label: 'Target', data: [90, 90, 90, 90, 90, 90], borderColor: '#94a3b8', borderDash: [4,4], pointRadius: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+
+      // Cost Chart
+      new Chart(document.getElementById('costChart'), {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'Cost', data: [8.2, 7.5, 6.8, 6.0, 5.2, 4.5], borderColor: '#3b82f6', backgroundColor: '#3b82f6', tension: 0.2 },
+            { label: 'Target', data: [6.0, 6.0, 6.0, 6.0, 6.0, 6.0], borderColor: '#94a3b8', borderDash: [4,4], pointRadius: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 10 } } }
+      });
+
+      // Work Doughnut Chart
+      new Chart(document.getElementById('workChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Planned Work', 'Emergency Work'],
+          datasets: [{
+            data: [72, 28],
+            backgroundColor: ['#10b981', '#f43f5e'],
+            borderWidth: 0
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '75%' }
+      });
+    </script>
+  </body>
+</html>

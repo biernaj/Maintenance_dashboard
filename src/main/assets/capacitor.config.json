@@ -1,0 +1,21 @@
+{
+	"appId": "com.maintenance.dashboard",
+	"appName": "Maintenance Dashboard",
+	"webDir": "dist",
+	"plugins": {
+		"CapacitorHttp": {
+			"enabled": true
+		}
+	},
+	"server": {
+		"iosScheme": "https",
+		"cleartext": true,
+		"androidScheme": "https"
+	},
+	"ios": {
+		"contentInset": "always"
+	},
+	"android": {
+		"allowMixedContent": true
+	}
+}

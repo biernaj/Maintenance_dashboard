@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "AMDoq iOS Dashboard",
+  "short_name": "AMDoq",
+  "description": "iOS-crafted InfluxDB temperature monitor with interactive graphs, custom date ranges, threshold push alerts, and offline caching.",
+  "theme_color": "#0a0a0c",
+  "background_color": "#0a0a0c",
+  "display": "standalone",
+  "start_url": "/",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/assets/aistudio/am_logo_sml_3db5cdba.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/am_logo_sml_3db5cdba.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
